@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b2d">
+<title>My Tasbih — Digital Dhikr Counter</title>
+<style>
+:root{--green:#123b2d;--green2:#1d5942;--gold:#d8b66a;--cream:#f7f3e8;--ink:#18352b;--muted:#718078}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at top,#e8efdf 0%,#f7f3e8 55%,#efe7d4 100%);display:flex;align-items:center;justify-content:center;padding:22px}
+.shell{width:min(100%,520px);background:rgba(255,255,255,.88);border:1px solid #d9c99d;border-radius:28px;box-shadow:0 20px 65px #173b2b1c;overflow:hidden}
+.top{background:var(--green);color:#fff;text-align:center;padding:28px 22px 25px;position:relative}
+.top:after{content:"";position:absolute;inset:9px;border:1px solid #d8b66a66;border-radius:19px;pointer-events:none}
+.moon{font-size:25px;color:var(--gold);margin-bottom:7px}
+h1{font-size:29px;letter-spacing:1px;margin:0 0 6px;font-weight:normal}
+.sub{font:12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#d9dfd4}
+.content{padding:23px}
+label{display:block;font:12px Arial,sans-serif;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 8px}
+select,input{width:100%;border:1px solid #d8d2c1;border-radius:12px;background:#fffdf8;padding:12px 13px;font:15px Arial,sans-serif;color:var(--ink);outline-color:var(--green2)}
+.arabic{text-align:center;font-size:32px;line-height:1.6;margin:20px 0 2px;color:var(--green)}
+.trans{text-align:center;font:14px Arial,sans-serif;color:var(--muted);margin-bottom:18px}
+.countbox{background:#f5f2e8;border:1px solid #e2d7b9;border-radius:20px;text-align:center;padding:18px 12px 20px}
+.count{font: bold 54px Arial,sans-serif;letter-spacing:2px;color:var(--green);font-variant-numeric:tabular-nums}
+.targetline{font:12px Arial,sans-serif;color:var(--muted);margin:3px 0 15px}
+.tap{width:146px;height:146px;border-radius:50%;border:7px solid #e7d6a9;background:linear-gradient(145deg,#236448,#103b2b);color:#fff;box-shadow:0 8px 0 #0b2b20,0 13px 22px #143e2d30;cursor:pointer;font:17px Arial,sans-serif;letter-spacing:1px;transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.tap:active{transform:translateY(5px);box-shadow:0 3px 0 #0b2b20}
+.progressrow{display:flex;justify-content:space-between;font:12px Arial,sans-serif;color:var(--muted);margin:18px 2px 8px}
+.track{height:9px;background:#e5e1d5;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#1d5942,#d8b66a);border-radius:20px;transition:width .2s}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+button.secondary{border:1px solid #d8c99f;border-radius:12px;background:#fffdf8;padding:12px;color:var(--green);font:14px Arial,sans-serif;cursor:pointer}
+button.secondary:hover{background:#f4efdf}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.smallnote{text-align:center;font:11px/1.5 Arial,sans-serif;color:#849087;margin:18px 2px 0}
+.toast{min-height:18px;text-align:center;font:12px Arial,sans-serif;color:var(--green2);margin-top:9px}
+footer{text-align:center;background:#f4f0e5;padding:13px;font:11px Arial,sans-serif;color:#79847c}
+@media(max-width:390px){.content{padding:17px}.count{font-size:46px}.arabic{font-size:28px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="moon">☾ ✦</div>
+    <h1>My Tasbih</h1>
+    <div class="sub">A quiet moment of remembrance</div>
+  </header>
+  <section class="content">
+    <label for="dhikr">Choose your Dhikr</label>
+    <select id="dhikr">
+      <option value="subhanallah">SubhanAllah</option>
+      <option value="alhamdulillah">Alhamdulillah</option>
+      <option value="allahuakbar">Allahu Akbar</option>
+      <option value="astaghfirullah">Astaghfirullah</option>
+      <option value="salawat">Salawat</option>
+    </select>
+    <div class="arabic" id="arabic" lang="ar" dir="rtl">سُبْحَانَ اللّٰهِ</div>
+    <div class="trans" id="trans">SubhanAllah · Glory be to Allah</div>
+
+    <div class="countbox">
+      <div class="count" id="count" aria-live="polite">0</div>
+      <div class="targetline" id="targetLine">Target: 33</div>
+      <button class="tap" id="tap" aria-label="Add one to your Tasbih count">TAP<br>TO COUNT</button>
+    </div>
+
+    <div class="progressrow"><span>Progress</span><span id="percent">0%</span></div>
+    <div class="track" role="progressbar" aria-label="Target progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="fill" id="fill"></div></div>
+
+    <div class="controls">
+      <button class="secondary" id="minus">− Undo one</button>
+      <button class="secondary" id="reset">↻ Reset count</button>
+    </div>
+
+    <div class="settings">
+      <div>
+        <label for="target">Set target</label>
+        <select id="target">
+          <option value="33">33</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option><option value="custom">Custom</option>
+        </select>
+      </div>
+      <div id="customWrap" hidden>
+        <label for="customTarget">Custom number</label>
+        <input id="customTarget" type="number" min="1" max="1000000" value="100" inputmode="numeric">
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <p class="smallnote">Your count is saved on this device in this browser. It is personal and is not shared with other visitors.</p>
+  </section>
+  <footer>بِسْمِ اللّٰهِ · Made for mindful remembrance</footer>
+</main>
+<script>
+const dhikrData={
+ subhanallah:{ar:"سُبْحَانَ اللّٰهِ",tr:"SubhanAllah · Glory be to Allah"},
+ alhamdulillah:{ar:"الْحَمْدُ لِلّٰهِ",tr:"Alhamdulillah · All praise is due to Allah"},
+ allahuakbar:{ar:"اللّٰهُ أَكْبَرُ",tr:"Allahu Akbar · Allah is the Greatest"},
+ astaghfirullah:{ar:"أَسْتَغْفِرُ اللّٰهَ",tr:"Astaghfirullah · I seek forgiveness from Allah"},
+ salawat:{ar:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",tr:"Allahumma salli 'ala Muhammad · Blessings upon Muhammad"}
+};
+const $=id=>document.getElementById(id);
+let dhikr=$("dhikr").value, count=Number(localStorage.getItem("myTasbihCount")||0), target=Number(localStorage.getItem("myTasbihTarget")||100);
+if(![33,100,500,1000].includes(target)) target=100;
+$("target").value=String(target);
+function save(){localStorage.setItem("myTasbihCount",String(count));localStorage.setItem("myTasbihTarget",String(target))}
+function render(){
+ $("count").textContent=count.toLocaleString();
+ $("targetLine").textContent="Target: "+target.toLocaleString();
+ const pct=Math.min(100,Math.round(count/target*100));
+ $("percent").textContent=pct+"%";
+ $("fill").style.width=pct+"%";
+ $("progress").setAttribute("aria-valuenow",pct);
+}
+function announce(msg){$("toast").textContent=msg}
+$("dhikr").addEventListener("change",e=>{
+ dhikr=e.target.value;$("arabic").textContent=dhikrData[dhikr].ar;$("trans").textContent=dhikrData[dhikr].tr;
+ announce("Dhikr changed. Your count is unchanged.");
+});
+$("tap").addEventListener("click",()=>{
+ count++;save();render();
+ if(navigator.vibrate) navigator.vibrate(18);
+ if(count===target) announce("Alhamdulillah! You reached your target.");
+ else if(count>target && (count-1)%target===0) announce("Another target cycle completed. Alhamdulillah.");
+ else announce("");
+});
+$("minus").addEventListener("click",()=>{if(count>0){count--;save();render();announce("One count undone.");}else announce("The count is already zero.");});
+$("reset").addEventListener("click",()=>{
+ if(confirm("Reset your current count to zero?")){count=0;save();render();announce("Count reset.");}
+});
+$("target").addEventListener("change",e=>{
+ if(e.target.value==="custom"){$("customWrap").hidden=false;$("customTarget").focus();return;}
+ $("customWrap").hidden=true;target=Number(e.target.value);save();render();announce("Target updated.");
+});
+$("customTarget").addEventListener("change",e=>{
+ const n=Math.floor(Number(e.target.value));
+ if(n>=1&&n<=1000000){target=n;save();render();announce("Custom target updated.");}
+ else{e.target.value=target;announce("Enter a target from 1 to 1,000,000.");}
+});
+render();
+</script>
+</body>
+</html>
