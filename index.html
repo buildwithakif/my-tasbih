@@ -25,11 +25,13 @@ select,input{width:100%;border:1px solid #d8d2c1;border-radius:12px;background:v
 .pronounce{display:block;margin:0 auto 17px;border:1px solid #d8c99f;border-radius:30px;background:transparent;padding:9px 15px;color:var(--green);font:13px Arial,sans-serif;cursor:pointer}
 .pronounce span{font-size:16px;margin-right:5px}
 .pron-guide{text-align:center;font:12px/1.5 Arial,sans-serif;color:var(--muted);margin:-8px 0 15px}
-.countbox{background:var(--soft);border:1px solid #e2d7b9;border-radius:20px;text-align:center;padding:18px 12px 20px}
+.countbox{background:var(--soft);border:1px solid #e2d7b9;border-radius:20px;text-align:center;padding:18px 12px 20px;position:relative;overflow:hidden}.countbox:before{content:"";display:block;width:150px;height:150px;border-radius:50%;margin:0 auto -150px;transform:translateY(0);background:repeating-conic-gradient(from 0deg,#b89a5b 0deg 5deg,transparent 5deg 15deg);opacity:.24;filter:blur(.2px);}
 .count{font:bold 54px Arial,sans-serif;letter-spacing:2px;color:var(--green);font-variant-numeric:tabular-nums}
 .targetline{font:12px Arial,sans-serif;color:var(--muted);margin:3px 0 15px}
-.tap{width:146px;height:146px;border-radius:50%;border:7px solid #e7d6a9;background:linear-gradient(145deg,#236448,#103b2b);color:#fff;box-shadow:0 8px 0 #0b2b20,0 13px 22px #143e2d30;cursor:pointer;font:17px Arial,sans-serif;letter-spacing:1px;transition:transform .08s,box-shadow .08s;touch-action:manipulation}
-.tap:active{transform:translateY(5px);box-shadow:0 3px 0 #0b2b20}
+.tap{position:relative;width:138px;height:138px;border-radius:50%;border:1px solid #8d7544;background:radial-gradient(circle at 32% 23%,#9bc49a 0%,#4d8a61 16%,#246044 48%,#123b2d 78%,#09271d 100%);color:#fff;box-shadow:inset 5px 7px 12px #ffffff55,inset -9px -12px 18px #061c15a8,0 7px 0 #765d35,0 12px 20px #143e2d38;cursor:pointer;font:15px Arial,sans-serif;font-weight:bold;letter-spacing:1.2px;text-shadow:0 1px 3px #09271d;transition:transform .09s,box-shadow .09s;touch-action:manipulation}
+.tap:before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid #d6e4c65c;box-shadow:inset 0 0 10px #ffffff20;pointer-events:none}
+.tap:after{content:"";position:absolute;top:17px;left:29px;width:35px;height:17px;border-radius:50%;background:#ffffff35;filter:blur(5px);transform:rotate(-35deg);pointer-events:none}
+.tap:active{transform:translateY(4px) scale(.98);box-shadow:inset 5px 7px 12px #ffffff40,inset -9px -12px 18px #061c15a8,0 3px 0 #765d35,0 6px 12px #143e2d30}
 .progressrow{display:flex;justify-content:space-between;font:12px Arial,sans-serif;color:var(--muted);margin:18px 2px 8px}
 .track{height:9px;background:#e5e1d5;border-radius:20px;overflow:hidden}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#1d5942,#d8b66a);border-radius:20px;transition:width .2s}
@@ -74,8 +76,7 @@ body.dark .track{background:#34483d}
   </select>
   <div class="arabic" id="arabic" lang="ar" dir="rtl">سُبْحَانَ اللّٰهِ</div>
   <div class="trans" id="trans">SubhanAllah · Glory be to Allah</div>
-  <button class="pronounce" id="speak" type="button"><span>🔊</span> Hear pronunciation</button>
-  <div class="pron-guide" id="pronGuide">Pronunciation: Sub-haa-nal-laah</div>
+  <div class="pron-guide" id="pronGuide">How to say it: Sub-haa-nal-laah</div>
 
   <div class="countbox">
     <div class="count" id="count" aria-live="polite">0</div><div class="targetline" id="targetLine">Target: 100</div>
@@ -94,17 +95,8 @@ body.dark .track{background:#34483d}
     <div class="sectionhead"><h2>Daily Dhikr history</h2><button class="secondary" id="clearHistory">Clear history</button></div>
     <div class="history-list" id="history"><div class="history-empty">Your daily activity will appear here after you start counting.</div></div>
   </div>
-
-  <div class="section">
-    <div class="sectionhead"><h2>Preferences</h2></div>
-    <div class="switches">
-      <label><input type="checkbox" id="sound"> Counting sound</label>
-      <label><input type="checkbox" id="vibration" checked> Vibration</label>
-    </div>
-    <div class="controls"><button class="secondary" id="share">↗ Share achievement</button><button class="secondary" id="themeText">☾ Dark / light mode</button></div>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <p class="smallnote">Your counts and history are stored in this browser on this device. They are private to this browser and are not synced between devices.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="smallnote">Counting sound plays automatically. Your counts and history are stored privately in this browser on this device and are not synced between devices.</p>
 </section>
 <footer>بِسْمِ اللّٰهِ · Made for mindful remembrance</footer>
 </main>
@@ -123,14 +115,12 @@ let dhikr=$("dhikr").value;
 let count=Number(localStorage.getItem("myTasbihCount")||0);
 let target=Number(localStorage.getItem("myTasbihTarget")||100);
 let history=safeRead("myTasbihHistory",{});
-let soundOn=localStorage.getItem("myTasbihSound")==="true";
-let vibrationOn=localStorage.getItem("myTasbihVibration")!=="false";
+let soundOn=true;
 let darkOn=localStorage.getItem("myTasbihDark")==="true";
 if(!Number.isFinite(count)||count<0)count=0;
 if(!Number.isFinite(target)||target<1)target=100;
 $("target").value=[33,100,500,1000].includes(target)?String(target):"custom";
 if($("target").value==="custom"){$("customWrap").hidden=false;$("customTarget").value=target}
-$("sound").checked=soundOn;$("vibration").checked=vibrationOn;
 function save(){localStorage.setItem("myTasbihCount",String(count));localStorage.setItem("myTasbihTarget",String(target));localStorage.setItem("myTasbihHistory",JSON.stringify(history))}
 function announce(msg){$("toast").textContent=msg}
 function render(){
@@ -154,48 +144,22 @@ function record(delta){
  if(Object.keys(history[day]).length===0)delete history[day];
 }
 function beep(){
- if(!soundOn)return;
  try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.frequency.value=720;gain.gain.setValueAtTime(.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.075);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.08);osc.onended=()=>ctx.close()}catch(e){}
 }
 function setTheme(on){document.body.classList.toggle("dark",on);localStorage.setItem("myTasbihDark",String(on));$("themeBtn").textContent=on?"☀":"☾"}
 setTheme(darkOn);
-function updateDhikr(){const d=dhikrData[dhikr];$("arabic").textContent=d.ar;$("trans").textContent=d.tr;$("pronGuide").textContent="Pronunciation: "+d.guide}
+function updateDhikr(){const d=dhikrData[dhikr];$("arabic").textContent=d.ar;$("trans").textContent=d.tr;$("pronGuide").textContent="How to say it: "+d.guide}
 $("dhikr").addEventListener("change",e=>{dhikr=e.target.value;updateDhikr();announce("Dhikr changed. Your current counter is unchanged.")});
 $("tap").addEventListener("click",()=>{
- count++;record(1);save();render();beep();if(vibrationOn&&navigator.vibrate)navigator.vibrate(18);
+ count++;record(1);save();render();beep();
  if(count===target)announce("Alhamdulillah! You reached your target.");else announce("");
 });
 $("minus").addEventListener("click",()=>{if(count>0){count--;record(-1);save();render();announce("One count undone.")}else announce("The count is already zero.")});
 $("reset").addEventListener("click",()=>{if(confirm("Reset the current counter? Your recorded daily history will be kept.")){count=0;save();render();announce("Counter reset. Daily history kept.")}});
 $("target").addEventListener("change",e=>{if(e.target.value==="custom"){$("customWrap").hidden=false;$("customTarget").focus();return}$("customWrap").hidden=true;target=Number(e.target.value);save();render();announce("Target updated.")});
 $("customTarget").addEventListener("change",e=>{const n=Math.floor(Number(e.target.value));if(n>=1&&n<=1000000){target=n;save();render();announce("Custom target updated.")}else{e.target.value=target;announce("Enter a target from 1 to 1,000,000.")}});
-$("speak").addEventListener("click",()=>{
- if(!("speechSynthesis" in window)){announce("Speech playback is not supported in this browser.");return}
- window.speechSynthesis.cancel();
- const voices=window.speechSynthesis.getVoices();
- const arabicVoices=voices.filter(v=>/^ar([_-]|$)/i.test(v.lang));
- if(!arabicVoices.length){
-   announce("No Arabic voice is installed in this browser. Enable an Arabic text-to-speech voice in your device settings, then try again.");
-   return;
- }
- const utter=new SpeechSynthesisUtterance(dhikrData[dhikr].ar);
- utter.lang=arabicVoices[0].lang;
- utter.voice=arabicVoices[0];
- utter.rate=.78;
- utter.pitch=1;
- utter.onstart=()=>announce("Playing Arabic pronunciation.");
- utter.onerror=()=>announce("Arabic speech playback failed. Try another Arabic voice in your device settings.");
- window.speechSynthesis.speak(utter);
-});
-$("sound").addEventListener("change",e=>{soundOn=e.target.checked;localStorage.setItem("myTasbihSound",String(soundOn));announce(soundOn?"Counting sound enabled.":"Counting sound disabled.")});
-$("vibration").addEventListener("change",e=>{vibrationOn=e.target.checked;localStorage.setItem("myTasbihVibration",String(vibrationOn));announce(vibrationOn?"Vibration enabled.":"Vibration disabled.")});
 function toggleTheme(){darkOn=!darkOn;setTheme(darkOn);announce(darkOn?"Dark mode enabled.":"Light mode enabled.")}
-$("themeBtn").addEventListener("click",toggleTheme);$("themeText").addEventListener("click",toggleTheme);
-$("share").addEventListener("click",async()=>{
- const text="Alhamdulillah! I completed "+count.toLocaleString()+" counts of "+dhikrData[dhikr].tr.split(" · ")[0]+" on My Tasbih.";
- const url=location.protocol.startsWith("http")?location.href:"";
- try{if(navigator.share){await navigator.share({title:"My Tasbih achievement",text,url})}else if(navigator.clipboard){await navigator.clipboard.writeText(text+(url?" "+url:""));announce("Achievement copied. You can paste it into a message.")}else{prompt("Copy your achievement:",text+(url?" "+url:""))}}catch(e){if(e.name!=="AbortError")announce("Sharing was not available.")}
-});
+$("themeBtn").addEventListener("click",toggleTheme);
 $("clearHistory").addEventListener("click",()=>{if(confirm("Clear all saved daily history? This cannot be undone.")){history={};save();renderHistory();announce("Daily history cleared.")}});
 updateDhikr();render();
 </script>
